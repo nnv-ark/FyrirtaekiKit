@@ -22,7 +22,7 @@ public struct BankAccount: Sendable, Equatable, Hashable, Codable {
         number = String(d.suffix(6))
     }
 
-    /// Eins og reikningsnúmer er alltaf skrifað: 0301-26-110318
+    /// Eins og reikningsnúmer er alltaf skrifað: 0101-26-123456
     public var formatted: String { "\(bank)-\(ledger)-\(number)" }
 
     /// Tölustafirnir tólf, án bandstrika — sniðið sem skrár nota.
