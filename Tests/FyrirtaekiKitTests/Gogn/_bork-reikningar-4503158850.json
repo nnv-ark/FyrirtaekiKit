@@ -1,0 +1,169 @@
+{
+  "fyrirtaeki" : "Sólbakki Bygg ehf.",
+  "kennitala" : "450315-8850",
+  "reikningar" : [
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D00",
+      "bokunardagur" : "2026-04-20",
+      "gjalddagi" : "2026-05-04",
+      "gjaldmidill" : "ISK",
+      "kreditreikningur" : false,
+      "numer" : "1040",
+      "samtala" : {
+        "netto" : 120000,
+        "samtals" : 148800,
+        "vsk" : 28800
+      },
+      "stada" : "sent",
+      "threp" : [
+        {
+          "netto" : 120000,
+          "threp" : 24,
+          "vsk" : 28800
+        }
+      ],
+      "utgafudagur" : "2026-04-20",
+      "vidskiptavinur" : {
+        "kennitala" : "620419-7880",
+        "nafn" : "Hraunberg ehf."
+      }
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D01",
+      "bokunardagur" : "2026-05-12",
+      "gjalddagi" : "2026-05-26",
+      "gjaldmidill" : "ISK",
+      "kreditreikningur" : false,
+      "numer" : "1042",
+      "samtala" : {
+        "netto" : 850000,
+        "samtals" : 1054000,
+        "vsk" : 204000
+      },
+      "stada" : "greitt",
+      "threp" : [
+        {
+          "netto" : 850000,
+          "threp" : 24,
+          "vsk" : 204000
+        }
+      ],
+      "utgafudagur" : "2026-05-12",
+      "vidskiptavinur" : {
+        "kennitala" : "620419-7880",
+        "nafn" : "Hraunberg ehf."
+      }
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D02",
+      "bokunardagur" : "2026-05-28",
+      "gjalddagi" : "2026-06-11",
+      "gjaldmidill" : "ISK",
+      "kreditreikningur" : false,
+      "numer" : "1043",
+      "samtala" : {
+        "netto" : 61129.03,
+        "samtals" : 69950,
+        "vsk" : 8820.97
+      },
+      "stada" : "sent",
+      "threp" : [
+        {
+          "netto" : 16129.03,
+          "threp" : 24,
+          "vsk" : 3870.97
+        },
+        {
+          "netto" : 45000,
+          "threp" : 11,
+          "vsk" : 4950
+        }
+      ],
+      "utgafudagur" : "2026-05-28",
+      "vidskiptavinur" : {
+        "kennitala" : "5108112830",
+        "nafn" : "Melás ehf."
+      }
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D03",
+      "bokunardagur" : "2026-06-03",
+      "gjalddagi" : "2026-06-03",
+      "gjaldmidill" : "ISK",
+      "kreditarAudkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D00",
+      "kreditarNumer" : "1040",
+      "kreditreikningur" : true,
+      "numer" : "1044",
+      "samtala" : {
+        "netto" : -120000,
+        "samtals" : -148800,
+        "vsk" : -28800
+      },
+      "stada" : "sent",
+      "threp" : [
+        {
+          "netto" : -120000,
+          "threp" : 24,
+          "vsk" : -28800
+        }
+      ],
+      "utgafudagur" : "2026-06-03",
+      "vidskiptavinur" : {
+        "kennitala" : "620419-7880",
+        "nafn" : "Hraunberg ehf."
+      }
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D04",
+      "bokunardagur" : "2026-06-15",
+      "gjalddagi" : "2026-06-29",
+      "gjaldmidill" : "ISK",
+      "kreditreikningur" : false,
+      "numer" : "1045",
+      "samtala" : {
+        "netto" : 60000,
+        "samtals" : 60000,
+        "vsk" : 0
+      },
+      "stada" : "sent",
+      "threp" : [
+        {
+          "netto" : 60000,
+          "threp" : 0,
+          "vsk" : 0
+        }
+      ],
+      "utgafudagur" : "2026-06-15",
+      "vidskiptavinur" : {
+        "nafn" : "Guðrún Ólafsdóttir"
+      }
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D05",
+      "bokunardagur" : "2026-06-20",
+      "gjalddagi" : "2026-07-04",
+      "gjaldmidill" : "EUR",
+      "kreditreikningur" : false,
+      "numer" : "1046",
+      "samtala" : {
+        "netto" : 2500,
+        "samtals" : 2500,
+        "vsk" : 0
+      },
+      "stada" : "sent",
+      "threp" : [
+        {
+          "netto" : 2500,
+          "threp" : 0,
+          "vsk" : 0
+        }
+      ],
+      "utgafudagur" : "2026-06-20",
+      "vidskiptavinur" : {
+        "nafn" : "Nordlys AS"
+      }
+    }
+  ],
+  "tegund" : "RUKK-REIKNINGAR",
+  "utgafa" : 1
+}
