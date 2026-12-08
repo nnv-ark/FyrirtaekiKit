@@ -203,6 +203,14 @@ public enum Sameign {
         return skiptimappa?.appendingPathComponent("_vskil-\(hreinsud)-\(ar)-\(timabil).json")
     }
 
+    /// Reikningayfirlit fyrirtækis á föstum stað — RUKK skrifar, BORK les.
+    /// Ein skrá á hvert fyrirtæki (`_bork-reikningar-<kt>.json`); nil ef
+    /// kennitalan er ekki 10 stafir eða sameignin er ekki til.
+    public static func reikningayfirlitURL(kennitala: String) -> URL? {
+        guard let nafn = Reikningayfirlit.skraarheiti(kennitala: kennitala) else { return nil }
+        return skiptimappa?.appendingPathComponent(nafn)
+    }
+
     /// VSK-yfirlit eins fyrirtækis í skiptimöppunni — aðeins skrár sem bera
     /// kennitölu þess (eldri nöfn með bandstriki meðtalin). Skrár annarra
     /// fyrirtækja sjást aldrei hér.

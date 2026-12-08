@@ -3,14 +3,14 @@
 Shared Swift package for NNV's Icelandic business apps (RUKK, FELAG, VSKIL,
 Bill To Book). It defines the company registry (`companies.xml`), kennitala
 and bank-account validation, the shared folder (*sameign*) where the apps
-exchange the registry and VAT summaries, and a set of demo data with three
+exchange the registry, VAT summaries and the invoice list (`Reikningayfirlit`, RUKK → BORK), and a set of demo data with three
 fictional companies.
 
 - macOS 14+ / iOS 17+, Swift 5.9+
 - Dependency: [XMLCoder](https://github.com/CoreOffice/XMLCoder)
 
 ```swift
-.package(url: "https://github.com/nnv-ark/FyrirtaekiKit.git", from: "1.0.0")
+.package(url: "https://github.com/nnv-ark/FyrirtaekiKit.git", from: "1.2.0")
 ```
 
 ```sh
