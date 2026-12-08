@@ -1,0 +1,105 @@
+{
+  "ar" : 2026,
+  "dagsFra" : "2026-05-01",
+  "dagsTil" : "2026-06-30",
+  "fyrirtaeki" : "Sólbakki Bygg ehf.",
+  "innkaup" : [
+    {
+      "audkenni" : "5B0E2C1A-7D44-4F1E-9C3B-2A6D8E0F1A01#24",
+      "dagsetning" : "2026-05-07",
+      "lysing" : "Húsasmiðjan: Timbur í sólpall — 07.05.2026",
+      "netto" : 112899,
+      "threp" : 24,
+      "vsk" : 27096
+    },
+    {
+      "audkenni" : "5B0E2C1A-7D44-4F1E-9C3B-2A6D8E0F1A02#24",
+      "dagsetning" : "2026-05-20",
+      "lysing" : "Bónus: Kaffistofa — 20.05.2026",
+      "netto" : 6471,
+      "threp" : 24,
+      "vsk" : 1553
+    },
+    {
+      "audkenni" : "5B0E2C1A-7D44-4F1E-9C3B-2A6D8E0F1A02#11",
+      "dagsetning" : "2026-05-20",
+      "lysing" : "Bónus: Kaffistofa — 20.05.2026",
+      "netto" : 1931,
+      "threp" : 11,
+      "vsk" : 212
+    },
+    {
+      "audkenni" : "5B0E2C1A-7D44-4F1E-9C3B-2A6D8E0F1A02#0",
+      "dagsetning" : "2026-05-20",
+      "lysing" : "Bónus: Kaffistofa — 20.05.2026",
+      "netto" : 350,
+      "threp" : 0,
+      "vsk" : 0
+    },
+    {
+      "audkenni" : "5B0E2C1A-7D44-4F1E-9C3B-2A6D8E0F1A03#24",
+      "dagsetning" : "2026-06-10",
+      "lysing" : "Olís: Eldsneyti — 10.06.2026",
+      "netto" : 9677,
+      "threp" : 24,
+      "vsk" : 2323
+    }
+  ],
+  "kennitala" : "450315-8850",
+  "sala" : [
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D01#24",
+      "dagsetning" : "2026-05-12",
+      "lysing" : "Reikningur 1042 — 12.05.2026",
+      "netto" : 850000,
+      "threp" : 24,
+      "vsk" : 204000
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D02#24",
+      "dagsetning" : "2026-05-28",
+      "lysing" : "Reikningur 1043 — 28.05.2026",
+      "netto" : 16129.03,
+      "threp" : 24,
+      "vsk" : 3870.97
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D02#11",
+      "dagsetning" : "2026-05-28",
+      "lysing" : "Reikningur 1043 — 28.05.2026",
+      "netto" : 45000,
+      "threp" : 11,
+      "vsk" : 4950
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D03#24",
+      "dagsetning" : "2026-06-03",
+      "lysing" : "Kreditreikningur 1044 — 03.06.2026",
+      "netto" : -120000,
+      "threp" : 24,
+      "vsk" : -28800
+    },
+    {
+      "audkenni" : "C7A1F3D2-1E5B-4A9C-8D7E-6F5A4B3C2D04#0",
+      "dagsetning" : "2026-06-15",
+      "lysing" : "Reikningur 1045 — 15.06.2026",
+      "netto" : 60000,
+      "threp" : 0,
+      "vsk" : 0
+    }
+  ],
+  "samtala" : {
+    "innskattur11" : 212,
+    "innskattur24" : 30972,
+    "undanthegin" : 60000,
+    "utskattur11" : 4950,
+    "utskattur24" : 179070.97,
+    "velta11" : 45000,
+    "velta24" : 746129.03
+  },
+  "tegund" : "VSKIL-YFIRLIT",
+  "timabil" : 24,
+  "timabilHeiti" : "maí–jún",
+  "utgafa" : 2,
+  "vskNumer" : "145623"
+}

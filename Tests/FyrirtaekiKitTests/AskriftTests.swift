@@ -53,6 +53,17 @@ final class AskriftTests: XCTestCase {
                        "Bill To Book er iOS-forrit og er ekki í pakkanum")
     }
 
+    func testPakkinnOpnarBORKEnEngEinstökÁskrift() {
+        XCTAssertEqual(FelagForrit.bork.pallur, .mac)
+        XCTAssertEqual(FelagForrit.bork.heiti, "BORK")
+        #if os(macOS)
+        XCTAssertTrue(AskriftVara.pakkiArleg.adgangur.contains(.bork))
+        #endif
+        for vara in AskriftVara.allCases where vara != .pakkiManadarleg && vara != .pakkiArleg {
+            XCTAssertFalse(vara.adgangur.contains(.bork), "\(vara) á ekki að opna BORK")
+        }
+    }
+
     func testEinstökÁskriftOpnarAðeinsSittForrit() {
         let vskil = stada("is.nnv.vskil.yearly", expires: nú.addingTimeInterval(86_400))
         XCTAssertTrue(vskil.veitirAdgang(fyrir: .vskil, nu: nú))

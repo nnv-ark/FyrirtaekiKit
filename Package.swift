@@ -24,7 +24,9 @@ let package = Package(
         ),
         .testTarget(
             name: "FyrirtaekiKitTests",
-            dependencies: ["FyrirtaekiKit"]
+            dependencies: ["FyrirtaekiKit"],
+            // Gogn/_vskil-…json — gullskrá VSK-yfirlits á sniði RUKK, nafnhreinsuð.
+            resources: [.copy("Gogn")]
         ),
     ]
 )

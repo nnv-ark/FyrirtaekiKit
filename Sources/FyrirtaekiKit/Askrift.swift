@@ -2,7 +2,7 @@
 //  Áskriftin sem FELAG selur og hin forritin njóta: ein færsla í sameigninni
 //  (`FELAG/askrift.json`) sem segir hvaða áskrift er virk og hvaða forrit hún
 //  opnar. FELAG skrifar hana eftir að hafa staðfest kaup með StoreKit; RUKK,
-//  VSKiL, LAUNA og BLIZZ lesa hana.
+//  VSKiL, LAUNA, BLIZZ og BORK lesa hana.
 //
 //  Þrjár reglur sem halda þessu heiðarlegu:
 //
@@ -38,7 +38,8 @@ public enum AskriftVara: String, CaseIterable, Sendable {
 
     /// Forritin sem varan opnar.
     ///
-    /// Pakkinn opnar öll forrit pallsins sem hann er keyrður á; einstök
+    /// Pakkinn opnar öll forrit pallsins sem hann er keyrður á (BORK þar
+    /// með, enda Mac-forrit); BORK er ekki selt sér. Einstök
     /// áskrift opnar aðeins sitt forrit — sá sem kaupir VSKiL-áskrift fær
     /// VSKiL, ekki pakkann.
     public var adgangur: Set<FelagForrit> {

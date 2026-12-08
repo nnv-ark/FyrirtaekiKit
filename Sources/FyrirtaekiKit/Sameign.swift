@@ -1,5 +1,5 @@
 //  Sameign.swift — FyrirtaekiKit
-//  Sameiginlega svæðið sem FELAG og forritin fjögur deila: App Group
+//  Sameiginlega svæðið sem FELAG og forritin deila: App Group
 //  ílátið WS56KAUU82.is.nnv.felag. Þar býr companies.xml og það sem
 //  forritin skiptast á (t.d. VSK-yfirlit RUKK fyrir VSKIL) — inni í
 //  ílátinu þarf hvorki skráaval né bókamerki, því aðgangurinn fylgir
@@ -27,6 +27,7 @@ public enum FelagForrit: String, CaseIterable, Identifiable, Sendable {
     case vskil = "is.nnv.vskil"
     case launa = "is.nnv.launa"
     case blizz = "is.nnv.blizz"
+    case bork  = "is.nnv.bork"
     case billtobook = "is.nnv.billtobook"
 
     public var id: String { rawValue }
@@ -55,6 +56,7 @@ public enum FelagForrit: String, CaseIterable, Identifiable, Sendable {
         case .vskil: return "VSKIL"
         case .launa: return "LAUNA"
         case .blizz: return "BLIZZ"
+        case .bork:  return "BORK"
         case .billtobook: return "Bill To Book"
         }
     }
@@ -66,6 +68,7 @@ public enum FelagForrit: String, CaseIterable, Identifiable, Sendable {
         case .vskil: return "Virðisaukaskattur"
         case .launa: return "Laun"
         case .blizz: return "Tímaskráning"
+        case .bork:  return "Bókhald og banki"
         case .billtobook: return "Kvittanaskönnun (iPhone)"
         }
     }
