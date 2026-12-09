@@ -110,6 +110,30 @@ final class GervigreindTests: XCTestCase {
         XCTAssertNil(try lyklar.lesa(fyrri.adgangur))
     }
 
+    func testSkiptAStadbundidOgTilBakaHelduLyklinum() throws {
+        let lyklar = MinnisPostholfslyklar()
+        let geymsla = geymsla(lyklar)
+        let claude = Gervigreind(thjonusta: .anthropic)
+        try geymsla.vista(claude, lykill: "sk-ant")
+        let ollama = Gervigreind(thjonusta: .openAISamhaeft, slod: "http://localhost:11434/v1", likan: "gemma3:4b")
+        try geymsla.vista(ollama, lykill: "")
+        XCTAssertNil(try lyklar.lesa(ollama.adgangur), "staðbundið líkan fær ekki lykil Anthropic")
+        XCTAssertEqual(try lyklar.lesa(claude.adgangur), "sk-ant", "lykillinn bíður á sínum stað")
+        try geymsla.vista(claude, lykill: "")
+        XCTAssertEqual(geymsla.lykill(claude), "sk-ant")
+    }
+
+    func testStadbundinnBidillSendirEnganLykil() async throws {
+        let lyklar = MinnisPostholfslyklar()
+        try lyklar.geyma("sk-leki", "openAISamhaeft@localhost")
+        let geymsla = geymsla(lyklar)
+        try geymsla.vista(Gervigreind(thjonusta: .openAISamhaeft, slod: "http://localhost:11434/v1", likan: "m"), lykill: "")
+        let net = Gervinet(svar: #"{"choices":[{"message":{"content":"x"}}]}"#)
+        let bidill = try XCTUnwrap(geymsla.bidill(net: net))
+        _ = try await bidill.svara(kerfisbod: "", skilabod: [.notandi("x")])
+        XCTAssertNil(net.beidnir.first?.value(forHTTPHeaderField: "Authorization"))
+    }
+
     func testEydaFjarlaegirSkraOgLykil() throws {
         let lyklar = MinnisPostholfslyklar()
         let geymsla = geymsla(lyklar)

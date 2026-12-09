@@ -129,16 +129,23 @@ public struct Gervigreindargeymsla: Sendable {
         (try? lyklar.lesa(gervigreind.adgangur)) ?? nil
     }
 
-    /// Vistar gervigreindina. Autt lykilsvæði heldur vistaða lyklinum, líka
-    /// ef slóðin breyttist; þá flyst hann á nýja aðganginn.
+    /// Vistar gervigreindina. Autt lykilsvæði heldur vistaða lyklinum. Ef
+    /// slóð sömu þjónustu breyttist flyst lykillinn á nýja aðganginn. Lykill
+    /// annarrar þjónustu flyst aldrei: hann bíður á sínum aðgangi ef skipt er
+    /// til baka, og staðbundið líkan fær engan lykil.
     public func vista(_ gervigreind: Gervigreind, lykill: String) throws(Gervigreindargeymsluvilla) {
         guard let slod else { throw .enginSameign }
         let fyrri = lesa()
         let hreinn = lykill.trimmingCharacters(in: .whitespacesAndNewlines)
-        let geymdur = hreinn.isEmpty ? fyrri.flatMap(self.lykill) : hreinn
+        let flytja = fyrri.map { $0.thjonusta == gervigreind.thjonusta && $0.tharfLykil
+                                  && $0.adgangur != gervigreind.adgangur } ?? false
         do {
-            if let geymdur { try lyklar.geyma(geymdur, gervigreind.adgangur) }
-            if let fyrri, fyrri.adgangur != gervigreind.adgangur { try lyklar.eyda(fyrri.adgangur) }
+            if gervigreind.tharfLykil {
+                let geymdur = !hreinn.isEmpty ? hreinn
+                    : self.lykill(gervigreind) ?? (flytja ? fyrri.flatMap(self.lykill) : nil)
+                if let geymdur { try lyklar.geyma(geymdur, gervigreind.adgangur) }
+                if flytja, let fyrri { try lyklar.eyda(fyrri.adgangur) }
+            }
         } catch {
             if case .keychain(let stada) = error { throw .keychain(stada) }
             throw .skra
@@ -167,8 +174,11 @@ public struct Gervigreindargeymsla: Sendable {
     /// forritin kalla áður en þau sýna gervigreindarhnapp.
     public func bidill(net: Netkall = URLSessionNetkall()) -> Gervigreindarbidill? {
         guard let gervigreind = lesa(), gervigreind.virk, gervigreind.stillt else { return nil }
-        let lykill = lykill(gervigreind)
-        if gervigreind.tharfLykil, (lykill ?? "").isEmpty { return nil }
+        // Staðbundið líkan fær aldrei lykil, og lyklakippan er ekki einu sinni lesin.
+        guard gervigreind.tharfLykil else {
+            return Gervigreindarbidill(gervigreind: gervigreind, lykill: nil, net: net)
+        }
+        guard let lykill = lykill(gervigreind), !lykill.isEmpty else { return nil }
         return Gervigreindarbidill(gervigreind: gervigreind, lykill: lykill, net: net)
     }
 }
