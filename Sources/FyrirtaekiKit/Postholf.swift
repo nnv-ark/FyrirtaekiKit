@@ -161,11 +161,17 @@ public struct FelagLyklakippa: Postholfslyklar {
 
     public static let thjonusta = "is.nnv.felag.postholf"
 
-    public init() {}
+    /// Þjónustan sem hlutirnir búa undir: pósthólfsins sjálfgefið, en
+    /// Gervigreind geymir lykilinn sinn undir `is.nnv.felag.gervigreind`.
+    public let thjonustuheiti: String
+
+    public init(thjonustuheiti: String = FelagLyklakippa.thjonusta) {
+        self.thjonustuheiti = thjonustuheiti
+    }
 
     private func fyrirspurn(_ adgangur: String) -> [CFString: Any] {
         [kSecClass: kSecClassGenericPassword,
-         kSecAttrService: Self.thjonusta,
+         kSecAttrService: thjonustuheiti,
          kSecAttrAccount: adgangur]
     }
 
@@ -185,7 +191,7 @@ public struct FelagLyklakippa: Postholfslyklar {
     public func geyma(_ lykilord: String, _ adgangur: String) throws(Postholfsvilla) {
         let eigindi: [CFString: Any] = [
             kSecValueData: Data(lykilord.utf8),
-            kSecAttrLabel: "FELAG pósthólf (\(adgangur))"
+            kSecAttrLabel: "FELAG \(thjonustuheiti == Self.thjonusta ? "pósthólf" : "gervigreind") (\(adgangur))"
         ]
         let uppfaert = SecItemUpdate(fyrirspurn(adgangur) as CFDictionary, eigindi as CFDictionary)
         if uppfaert == errSecSuccess { return }
