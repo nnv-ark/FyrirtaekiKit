@@ -26,6 +26,9 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
 
     // Banki og merki
     public var bankAccount: String      // 1234-56-789012
+    /// Aðrir bankareikningar fyrirtækisins, t.d. vaxtareikningur. `bankAccount`
+    /// er áfram aðalreikningurinn sem RUKK prentar á reikninga.
+    public var otherBankAccounts: [NamedBankAccount]
     public var tagline: String
     public var logoData: Data?
 
@@ -40,6 +43,7 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
                 email: String = "",
                 website: String = "",
                 bankAccount: String = "",
+                otherBankAccounts: [NamedBankAccount] = [],
                 tagline: String = "",
                 logoData: Data? = nil) {
         self.id = id
@@ -53,6 +57,7 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
         self.email = email
         self.website = website
         self.bankAccount = bankAccount
+        self.otherBankAccounts = otherBankAccounts
         self.tagline = tagline
         self.logoData = logoData
     }
@@ -64,6 +69,27 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
 
     public var kennitalaIsValid: Bool { Kennitala.isValidOrEmpty(kennitala) }
     public var bankAccountIsValid: Bool { BankAccount.isValidOrEmpty(bankAccount) }
+    public var otherBankAccountsAreValid: Bool { otherBankAccounts.allSatisfy(\.isValid) }
+
+    /// Allir bankareikningar fyrirtækisins: aðalreikningurinn fyrst (nafnlaus),
+    /// síðan hinir. Auðir, ógildir og tvíteknir reikningar sleppa; sé
+    /// aðalreikningurinn líka í `otherBankAccounts` er hann aðeins talinn einu sinni.
+    public var allBankAccounts: [NamedBankAccount] {
+        let main = BankAccount(bankAccount).map { NamedBankAccount(number: $0.formatted) }
+        var seen = Set<String>()
+        return ([main].compactMap { $0 } + otherBankAccounts).filter {
+            guard let digits = BankAccount($0.number)?.digits else { return false }
+            return seen.insert(digits).inserted
+        }
+    }
+
+    /// Satt ef reikningurinn er sami og aðalreikningurinn eða annar aukareikningur á undan honum.
+    public func isDuplicate(_ account: NamedBankAccount) -> Bool {
+        guard let digits = BankAccount(account.number)?.digits else { return false }
+        if BankAccount(bankAccount)?.digits == digits { return true }
+        let before = otherBankAccounts.prefix { $0.id != account.id }
+        return before.contains { BankAccount($0.number)?.digits == digits }
+    }
 
     // MARK: Codable
 
@@ -73,6 +99,7 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
         case street, postalCode, city
         case phone, email, website
         case bankAccount, tagline
+        case otherBankAccounts = "otherBankAccount"
         case logoBase64 = "logo"
     }
 
@@ -89,6 +116,8 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
         email = try c.decodeIfPresent(String.self, forKey: .email) ?? ""
         website = try c.decodeIfPresent(String.self, forKey: .website) ?? ""
         bankAccount = try c.decodeIfPresent(String.self, forKey: .bankAccount) ?? ""
+        // Eldri skrár hafa engan otherBankAccount; þá er listinn tómur.
+        otherBankAccounts = try c.decodeIfPresent([NamedBankAccount].self, forKey: .otherBankAccounts) ?? []
         tagline = try c.decodeIfPresent(String.self, forKey: .tagline) ?? ""
         if let base64 = try c.decodeIfPresent(String.self, forKey: .logoBase64),
            !base64.isEmpty {
@@ -111,7 +140,36 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
         try c.encode(email, forKey: .email)
         try c.encode(website, forKey: .website)
         try c.encode(bankAccount, forKey: .bankAccount)
+        // Ekkert skrifað þegar listinn er tómur, svo skrá með einum reikningi er óbreytt.
+        if !otherBankAccounts.isEmpty {
+            try c.encode(otherBankAccounts, forKey: .otherBankAccounts)
+        }
         try c.encode(tagline, forKey: .tagline)
         try c.encodeIfPresent(logoData?.base64EncodedString(), forKey: .logoBase64)
+    }
+}
+
+/// Bankareikningur með nafni, t.d. „Vaxtareikningur“. Í companies.xml:
+/// `<otherBankAccount><id>…</id><number>0133-15-123456</number><name>Vaxtareikningur</name></otherBankAccount>`.
+public struct NamedBankAccount: Identifiable, Codable, Hashable, Sendable {
+    public var id: UUID
+    public var number: String   // 1234-56-789012
+    public var name: String
+
+    public init(id: UUID = UUID(), number: String = "", name: String = "") {
+        self.id = id
+        self.number = number
+        self.name = name
+    }
+
+    public var isValid: Bool { BankAccount(number) != nil }
+
+    private enum CodingKeys: String, CodingKey { case id, number, name }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        number = try c.decodeIfPresent(String.self, forKey: .number) ?? ""
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
     }
 }
