@@ -87,4 +87,13 @@ final class BankareikningarTests: XCTestCase {
         XCTAssertEqual(c.allBankAccounts.map(\.name), ["Vaxta"])
         XCTAssertFalse(c.otherBankAccountsAreValid)
     }
+
+    func testAdalreikningurTalinnEinuSinni() {
+        let velta = NamedBankAccount(number: "0133-26-005422", name: "Veltureikningur")
+        let vaxta = NamedBankAccount(number: "0133-26-001542", name: "Vaxtareikningur")
+        let c = Company(bankAccount: "0133-26-005422", otherBankAccounts: [vaxta, velta])
+        XCTAssertEqual(c.allBankAccounts.map(\.number), ["0133-26-005422", "0133-26-001542"])
+        XCTAssertTrue(c.isDuplicate(velta))
+        XCTAssertFalse(c.isDuplicate(vaxta))
+    }
 }

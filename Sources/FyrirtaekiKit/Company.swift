@@ -72,10 +72,23 @@ public struct Company: Identifiable, Codable, Hashable, Sendable {
     public var otherBankAccountsAreValid: Bool { otherBankAccounts.allSatisfy(\.isValid) }
 
     /// Allir bankareikningar fyrirtækisins: aðalreikningurinn fyrst (nafnlaus),
-    /// síðan hinir. Auðir og ógildir reikningar sleppa.
+    /// síðan hinir. Auðir, ógildir og tvíteknir reikningar sleppa; sé
+    /// aðalreikningurinn líka í `otherBankAccounts` er hann aðeins talinn einu sinni.
     public var allBankAccounts: [NamedBankAccount] {
         let main = BankAccount(bankAccount).map { NamedBankAccount(number: $0.formatted) }
-        return ([main].compactMap { $0 } + otherBankAccounts).filter { BankAccount($0.number) != nil }
+        var seen = Set<String>()
+        return ([main].compactMap { $0 } + otherBankAccounts).filter {
+            guard let digits = BankAccount($0.number)?.digits else { return false }
+            return seen.insert(digits).inserted
+        }
+    }
+
+    /// Satt ef reikningurinn er sami og aðalreikningurinn eða annar aukareikningur á undan honum.
+    public func isDuplicate(_ account: NamedBankAccount) -> Bool {
+        guard let digits = BankAccount(account.number)?.digits else { return false }
+        if BankAccount(bankAccount)?.digits == digits { return true }
+        let before = otherBankAccounts.prefix { $0.id != account.id }
+        return before.contains { BankAccount($0.number)?.digits == digits }
     }
 
     // MARK: Codable
