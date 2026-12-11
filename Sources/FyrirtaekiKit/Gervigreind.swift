@@ -89,6 +89,8 @@ public struct Gervigreind: Codable, Equatable, Sendable {
     }
 
     public static let lyklakipputhjonusta = "is.nnv.felag.gervigreind"
+    /// Lyklakippuþjónusta ráðgjafans (sjá `Gervigreindargeymsla.radgjafi`).
+    public static let lyklakipputhjonustaRadgjafa = "is.nnv.felag.gervigreind.radgjafi"
 }
 
 // MARK: - Geymsla
@@ -116,6 +118,16 @@ public struct Gervigreindargeymsla: Sendable {
         Gervigreindargeymsla(
             slod: Sameign.gervigreindURL,
             lyklar: FelagLyklakippa(thjonustuheiti: Gervigreind.lyklakipputhjonusta))
+    }
+
+    /// Ráðgjafinn: önnur, yfirleitt öflugri gervigreind (t.d. Claude) sem forritin
+    /// spyrja þegar notandinn biður um það, oft á eftir litlu líkani á vélinni.
+    /// Lykill hans er í eigin hluta lyklakippunnar, svo að eyða honum snertir
+    /// aldrei lykil aðalgervigreindarinnar, þótt sama þjónusta sé notuð.
+    public static var radgjafi: Gervigreindargeymsla {
+        Gervigreindargeymsla(
+            slod: Sameign.radgjafaURL,
+            lyklar: FelagLyklakippa(thjonustuheiti: Gervigreind.lyklakipputhjonustaRadgjafa))
     }
 
     /// Gervigreindin, eða nil ef engin er skráð.
@@ -187,6 +199,11 @@ extension Sameign {
     /// Gervigreindin sem FELAG geymir fyrir forritin, án lykils.
     public static var gervigreindURL: URL? {
         undirmappa("FELAG")?.appendingPathComponent("gervigreind.json")
+    }
+
+    /// Ráðgjafinn sem FELAG geymir fyrir forritin, án lykils.
+    public static var radgjafaURL: URL? {
+        undirmappa("FELAG")?.appendingPathComponent("gervigreind-radgjafi.json")
     }
 }
 

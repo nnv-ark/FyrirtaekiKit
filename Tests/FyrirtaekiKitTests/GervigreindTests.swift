@@ -244,4 +244,11 @@ final class GervigreindTests: XCTestCase {
         XCTAssertThrowsError(try Gervigreindarbidill.afkoda(T.self, ur: "ekkert json hér"))
         XCTAssertThrowsError(try Gervigreindarbidill.afkoda(T.self, ur: #"{"annad": 1}"#))
     }
+
+    func testRadgjafinnErSerSkraOgSerHlutiLyklakippunnar() {
+        XCTAssertEqual(Sameign.radgjafaURL?.lastPathComponent, "gervigreind-radgjafi.json")
+        XCTAssertNotEqual(Sameign.radgjafaURL, Sameign.gervigreindURL)
+        XCTAssertNotEqual(Gervigreind.lyklakipputhjonustaRadgjafa, Gervigreind.lyklakipputhjonusta)
+        XCTAssertEqual(Gervigreindargeymsla.radgjafi.slod, Sameign.radgjafaURL)
+    }
 }
