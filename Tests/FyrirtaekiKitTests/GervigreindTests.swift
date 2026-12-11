@@ -62,6 +62,29 @@ final class GervigreindTests: XCTestCase {
         XCTAssertEqual(g.adgangur, "anthropic@api.anthropic.com")
     }
 
+    func testAppleTharfHvorkiSlodNeLykil() throws {
+        let g = Gervigreind(thjonusta: .apple)
+        XCTAssertEqual(g.likan, "system")
+        XCTAssertNil(g.grunnslod)
+        XCTAssertTrue(g.stillt)
+        XCTAssertTrue(g.erStadbundin)
+        XCTAssertFalse(g.tharfLykil)
+        // Bidillinn fæst án lykils og les aldrei lyklakippuna.
+        let geymsla = geymsla()
+        try geymsla.vista(g, lykill: "")
+        XCTAssertNotNil(geymsla.bidill())
+    }
+
+    func testAppleLikonOgEngarNetbeidnir() async throws {
+        let net = Gervinet(svar: "{}")
+        let bidill = Gervigreindarbidill(gervigreind: Gervigreind(thjonusta: .apple), lykill: nil, net: net)
+        let likon = try await bidill.likon()
+        XCTAssertEqual(likon, ["system"])
+        // Svarið kemur frá vélinni eða sem villa, aldrei af netinu.
+        _ = try? await bidill.svara(kerfisbod: "Svaraðu með einu orði.", skilabod: [.notandi("Halló")], hamarkslengd: 16)
+        XCTAssertTrue(net.beidnir.isEmpty)
+    }
+
     func testStadbundidLikanTharfEnganLykil() {
         let ollama = Gervigreind(thjonusta: .openAISamhaeft, slod: "http://localhost:11434/v1/", likan: "llama3")
         XCTAssertTrue(ollama.erStadbundin)

@@ -7,6 +7,9 @@
 //  © 2026 NNV ehf.
 
 import Foundation
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 
 /// Tenging við gervigreindarþjónustu. Lykillinn er ekki hluti af gildinu.
 public struct Gervigreind: Codable, Equatable, Sendable {
@@ -17,6 +20,9 @@ public struct Gervigreind: Codable, Equatable, Sendable {
         case anthropic
         /// OpenAI, Ollama, LM Studio og aðrar slóðir sem tala `chat/completions`.
         case openAISamhaeft
+        /// Líkan Apple Intelligence á vélinni (FoundationModels, macOS 26+).
+        /// Engin slóð, enginn lykill, og gögnin fara ekki af vélinni.
+        case apple
 
         public var id: String { rawValue }
 
@@ -24,6 +30,7 @@ public struct Gervigreind: Codable, Equatable, Sendable {
             switch self {
             case .anthropic:      return "Anthropic (Claude)"
             case .openAISamhaeft: return "OpenAI-samhæft"
+            case .apple:          return "Apple Intelligence (á vélinni)"
             }
         }
 
@@ -32,6 +39,7 @@ public struct Gervigreind: Codable, Equatable, Sendable {
             switch self {
             case .anthropic:      return "https://api.anthropic.com/v1"
             case .openAISamhaeft: return "https://api.openai.com/v1"
+            case .apple:          return ""
             }
         }
 
@@ -40,6 +48,7 @@ public struct Gervigreind: Codable, Equatable, Sendable {
             switch self {
             case .anthropic:      return "claude-opus-5-5"
             case .openAISamhaeft: return ""
+            case .apple:          return Gervigreind.appleLikan
             }
         }
     }
@@ -71,6 +80,7 @@ public struct Gervigreind: Codable, Equatable, Sendable {
     /// Líkan á þessari vél (Ollama, LM Studio): þarf engan lykil og gögnin
     /// fara ekki af vélinni.
     public var erStadbundin: Bool {
+        if thjonusta == .apple { return true }
         guard let host = grunnslod?.host?.lowercased() else { return false }
         return host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".local")
     }
@@ -80,13 +90,17 @@ public struct Gervigreind: Codable, Equatable, Sendable {
 
     /// Nóg skráð til að kalla (lykillinn er sér).
     public var stillt: Bool {
-        grunnslod != nil && !likan.trimmingCharacters(in: .whitespaces).isEmpty
+        if thjonusta == .apple { return true }
+        return grunnslod != nil && !likan.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// Aðgangurinn í lyklakippunni: þjónusta@vél.
     public var adgangur: String {
         "\(thjonusta.rawValue)@\(grunnslod?.host ?? slod)"
     }
+
+    /// Eina líkanið sem Apple býður: kerfislíkanið á vélinni.
+    public static let appleLikan = "system"
 
     public static let lyklakipputhjonusta = "is.nnv.felag.gervigreind"
     /// Lyklakippuþjónusta ráðgjafans (sjá `Gervigreindargeymsla.radgjafi`).
@@ -238,6 +252,8 @@ public enum Gervigreindarvilla: Error, Equatable, Sendable {
     case oskiljanlegtSvar
     /// Líkanið hafnaði beiðninni.
     case hafnad
+    /// Líkanið er ekki tiltækt á þessari vél (t.d. Apple Intelligence óvirkt).
+    case ekkiTiltaek(String)
 
     /// Lýsing fyrir notandann.
     public var lysing: String {
@@ -249,6 +265,7 @@ public enum Gervigreindarvilla: Error, Equatable, Sendable {
         case .thjonusta(let k, let s): return "Þjónustan svaraði með villu \(k): \(s)"
         case .oskiljanlegtSvar:       return "Svarið var ekki á réttu sniði."
         case .hafnad:                 return "Líkanið hafnaði beiðninni."
+        case .ekkiTiltaek(let s):     return s
         }
     }
 }
@@ -283,6 +300,7 @@ public struct Gervigreindarbidill: Sendable {
 
     /// Líkönin sem þjónustan býður, í stafrófsröð.
     public func likon() async throws(Gervigreindarvilla) -> [String] {
+        if gervigreind.thjonusta == .apple { return [Gervigreind.appleLikan] }
         let gogn = try await kalla(beidni(slod: "models", adferd: "GET", meginmal: nil))
         struct Listi: Decodable { struct Likan: Decodable { let id: String }; let data: [Likan] }
         guard let listi = try? JSONDecoder().decode(Listi.self, from: gogn) else { throw .oskiljanlegtSvar }
@@ -310,6 +328,8 @@ public struct Gervigreindarbidill: Sendable {
             ]
             let gogn = try await kalla(beidni(slod: "chat/completions", adferd: "POST", meginmal: meginmal))
             return try Self.lesaOpenAI(gogn)
+        case .apple:
+            return try await Self.svaraApple(kerfisbod: kerfisbod, skilabod: skilabod, hamarkslengd: hamarkslengd)
         }
     }
 
@@ -377,6 +397,8 @@ public struct Gervigreindarbidill: Sendable {
             if let lykill { beidni.setValue(lykill, forHTTPHeaderField: "x-api-key") }
         case .openAISamhaeft:
             if let lykill { beidni.setValue("Bearer \(lykill)", forHTTPHeaderField: "Authorization") }
+        case .apple:
+            break
         }
         return beidni
     }
@@ -397,5 +419,73 @@ public struct Gervigreindarbidill: Sendable {
             throw .thjonusta(kodi, skilabod)
         }
         return gogn
+    }
+}
+
+// MARK: - Apple Intelligence
+
+extension Gervigreindarbidill {
+
+    /// Hvort líkan Apple er tilbúið á vélinni, og annars hvers vegna ekki.
+    public static var appleStada: Gervigreindarvilla? {
+        #if canImport(FoundationModels)
+        if #available(macOS 26.0, iOS 26.0, *) {
+            switch SystemLanguageModel.default.availability {
+            case .available:
+                return nil
+            case .unavailable(.deviceNotEligible):
+                return .ekkiTiltaek("Þessi tölva styður ekki Apple Intelligence.")
+            case .unavailable(.appleIntelligenceNotEnabled):
+                return .ekkiTiltaek("Kveiktu á Apple Intelligence í kerfisstillingum.")
+            case .unavailable(.modelNotReady):
+                return .ekkiTiltaek("Líkan Apple er ekki tilbúið enn; það er líklega að hlaðast niður.")
+            case .unavailable:
+                return .ekkiTiltaek("Líkan Apple er ekki tiltækt.")
+            }
+        }
+        #endif
+        return .ekkiTiltaek("Apple Intelligence krefst macOS 26 eða nýrra.")
+    }
+
+    static func svaraApple(kerfisbod: String, skilabod: [Skilabod], hamarkslengd: Int)
+        async throws(Gervigreindarvilla) -> String {
+        if let villa = appleStada { throw villa }
+        #if canImport(FoundationModels)
+        if #available(macOS 26.0, iOS 26.0, *) {
+            // Fyrri skilaboð fylgja sem texti; síðustu skilaboð notandans eru spurningin.
+            let spurning: String
+            if skilabod.count == 1, let eina = skilabod.first {
+                spurning = eina.texti
+            } else {
+                spurning = skilabod.map { ($0.hlutverk == .notandi ? "Notandi: " : "Svar: ") + $0.texti }
+                    .joined(separator: "\n\n")
+            }
+            let seta = LanguageModelSession(instructions: kerfisbod)
+            do {
+                let svar = try await seta.respond(
+                    to: spurning,
+                    options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: hamarkslengd))
+                let texti = svar.content.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !texti.isEmpty else { throw Gervigreindarvilla.oskiljanlegtSvar }
+                return texti
+            } catch let villa as Gervigreindarvilla {
+                throw villa
+            } catch let villa as LanguageModelSession.GenerationError {
+                switch villa {
+                case .guardrailViolation, .refusal:
+                    throw .hafnad
+                case .exceededContextWindowSize:
+                    throw .ekkiTiltaek("Beiðnin er of löng fyrir líkan Apple.")
+                case .unsupportedLanguageOrLocale:
+                    throw .ekkiTiltaek("Líkan Apple styður ekki tungumál beiðninnar.")
+                default:
+                    throw .ekkiTiltaek(villa.localizedDescription)
+                }
+            } catch {
+                throw .ekkiTiltaek(error.localizedDescription)
+            }
+        }
+        #endif
+        throw .ekkiTiltaek("Apple Intelligence krefst macOS 26 eða nýrra.")
     }
 }
